@@ -89,6 +89,36 @@ b,strong{font-weight:400}
 .b-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--gap-controls);margin-bottom:var(--gap-controls)}
 .sec-t{flex:1;margin:0;min-width:0;font-size:var(--font-size-body);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sec-t a,.sec-t .lbl{display:inline-block;color:inherit;text-decoration:none}
+/* filtered bento: the count becomes a fraction (matches/all); hovering it opens the Filters popover */
+/* the fraction's text lines up with the edge like a plain count: its 12px hover padding hangs into the bento's padding */
+.b-n.frac{position:relative;z-index:2;display:inline-flex;align-items:center;margin:-7px calc(var(--gap-controls) * -1) -7px 0;pointer-events:auto}
+/* like an answer row: no fill at rest; hover is a rounded surface-raised fill with 12px either side of the text */
+.fr-n{height:var(--height-control-sm);padding:0 var(--gap-controls);border:0;border-radius:var(--radius-control);background:none;font:inherit;color:inherit;cursor:pointer}
+.b-n.frac.on .fr-n{background:var(--surface-raised);color:var(--text-primary)}
+@media (hover:hover){.fr-n:hover{background:var(--surface-raised);color:var(--text-primary)}}
+/* while the bento sorts, the fraction flashes its hover state */
+.bento.busy .fr-n{animation:fracflash .6s ease-in-out infinite alternate}
+.b-n.frac.ping .fr-n{animation:fracflash .3s ease-in-out 4 alternate}
+@keyframes fracflash{from{background:transparent;color:var(--text-secondary)}to{background:var(--surface-raised);color:var(--text-primary)}}
+.fpop{position:fixed;z-index:25;width:300px;padding:12px var(--inset-control) var(--inset-control);background:var(--surface-raised);border-radius:var(--radius-option);box-shadow:var(--shadow-raised),0 0 0 1px var(--border-subtle);animation:fade .12s}
+.fpop h2{margin:0 0 var(--gap-controls);font-size:var(--font-size-body);font-weight:400;color:var(--text-primary)}
+.fpop .chips{gap:6px}
+/* filter in the popover: an outline pill; on hover a × slides in from the right with the Quick spring, and leaving resets instantly */
+.fpill{height:30px;padding:0 8px 0 12px;border:1px solid var(--border-subtle);border-radius:var(--radius-control);background:none;display:inline-flex;align-items:center;gap:var(--gap-tight);font-size:var(--font-size-caption);color:var(--text-primary)}
+.fpill .ic{width:14px;height:14px;color:var(--text-secondary);flex:none}
+@media (hover:hover){.fpill:hover{background:var(--surface-control)}.fpill:hover .ic{color:var(--text-primary)}}
+/* the x: just the 12px icon, no backplate, to the right of the fraction's fill. On hover it grows in from the right with the
+   Quick spring and nudges the fraction left by about 18px; leaving resets instantly. It only takes clicks once it has settled,
+   so a click meant for the fraction can't land on it as things move. */
+.fr-x{display:grid;place-items:center;width:0;height:var(--height-control-sm);padding:0;border:0;background:none;color:var(--text-secondary);opacity:0;transform:translateX(6px);overflow:hidden;visibility:hidden;cursor:pointer}
+.fr-x .ic{width:12px;height:12px;flex:none}
+/* with the x showing, the row hangs 6px into the padding instead of 12, leaving the x 10px from the bento's edge */
+.b-n.frac.on{margin-right:-6px}
+.b-n.frac.on .fr-x{width:12px;opacity:1;transform:none;visibility:visible}
+@media (hover:hover){.b-n.frac:hover{margin-right:-6px}
+  .b-n.frac:hover .fr-x,.b-n.frac:focus-within .fr-x{width:12px;opacity:1;transform:none;visibility:visible;
+    transition:width .3s cubic-bezier(.3,1.45,.6,1),transform .3s cubic-bezier(.3,1.45,.6,1),opacity .15s ease-out,visibility 0s linear .3s}
+  .fr-x:hover{color:var(--text-primary)}}
 .b-n,.fam-n{flex:none;font-size:var(--font-size-caption);color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .b-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap-tight);aspect-ratio:1;align-content:start;transition:opacity .2s ease}
 .tb2{display:block;width:100%;aspect-ratio:1;border:0;background:none;padding:12%;border-radius:var(--radius-compact)}
@@ -106,7 +136,6 @@ b,strong{font-weight:400}
 /* title hover: letters step up to Medium and turn blue one after another while the title slings 4px right.
    Figma's Quick spring; leaving the hover resets instantly (transitions live only on the hover state). */
 @media (hover:hover){
-  .bento:not(.empty):hover .sec-t a,.bento:not(.empty):hover .sec-t .lbl{transform:translateX(4px);transition:transform .3s cubic-bezier(.3,1.45,.6,1)}
   .bento:not(.empty):hover .sec-t .ch{font-weight:500;color:var(--text-highlight);transition:font-weight .1s ease-out,color .15s ease-out;transition-delay:calc(var(--i) * 12ms)}
 }
 .bento:focus-visible .sec-t .ch{font-weight:500;color:var(--text-highlight)}
@@ -128,7 +157,9 @@ b,strong{font-weight:400}
 
 /* ---------- setup assistant (chat column) ---------- */
 .thread{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--gap-controls);padding:var(--gap-stack) var(--inset-surface) var(--inset-control) var(--gutter-page-wide)}
-.qh{margin:0;font-size:var(--font-size-heading);font-weight:300;letter-spacing:-.02em;line-height:1.25;text-wrap:balance}
+.qh{margin:0;font-size:var(--font-size-body);font-weight:400;line-height:1.45;text-wrap:pretty}
+/* the column's one title stays a heading; everything under it is chat */
+.side-t{margin:0 0 var(--gap-tight);font-size:var(--font-size-heading);font-weight:300;letter-spacing:-.02em;line-height:1.25;text-wrap:balance}
 .qsmall{margin:var(--gap-stack) 0 0;font-size:var(--font-size-body)}
 .qlab,.past,.hint{margin:0;font-size:var(--font-size-caption);color:var(--text-secondary)}
 .bot{margin:0;font-size:var(--font-size-body)}
@@ -146,7 +177,13 @@ button.me{cursor:pointer}
 [aria-pressed="true"] .box .ic{visibility:visible}
 .ans-acts{display:flex;align-items:center;justify-content:space-between;gap:var(--gap-controls);margin-top:var(--gap-controls)}
 .ans-acts .acts{display:flex;gap:var(--gap-tight)}
-.chatcol.chat-on .ans-acts .ghost{display:none}
+/* messages arrive like a chat app: a short typing indicator, then the message rises in */
+.enter{animation:msgin .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes msgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.typing{display:inline-flex;gap:4px;padding:6px 0}
+.typing i{width:6px;height:6px;border-radius:var(--radius-control);background:var(--icon-inactive);animation:blink 1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
 .tune{display:flex;flex-direction:column;gap:var(--gap-stack);padding:var(--inset-control);border:1px solid var(--border-subtle);border-radius:var(--radius-option)}
 .kit{padding:var(--gap-tight) 0;border:1px solid var(--border-subtle);border-radius:var(--radius-option)}
 .kit-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:var(--gap-controls);align-items:center;width:100%;border:0;background:none;padding:6px var(--gap-controls);text-align:left;color:var(--text-primary)}
@@ -157,13 +194,12 @@ button.me{cursor:pointer}
 .kit-row .pz,.kit-tot{font-size:var(--font-size-body);font-variant-numeric:tabular-nums}
 .kit-tot{display:flex;justify-content:space-between;margin:var(--gap-tight) var(--gap-controls) 0;padding:10px 0 6px;border-top:1px solid var(--border-subtle)}
 .row-acts{display:flex;flex-wrap:wrap;gap:var(--gap-stack)}
-/* chat box: hidden until the visitor clicks Chat; a single 52px row with a small square send button */
+/* chat box: always at the bottom of the column, like Claude or ChatGPT; it grows with the text up to 6 lines */
 .side-f{flex:none;display:flex;flex-direction:column;gap:var(--gap-stack);padding:var(--gap-stack) var(--inset-surface) 0}
-.chatcol:not(.chat-on) .side-f{display:none}
 .sugg{display:flex;flex-wrap:wrap;gap:var(--gap-stack)}
-.chat{display:flex;align-items:center;gap:var(--gap-stack);height:52px;padding:0 var(--gap-stack) 0 var(--inset-control);border:1px solid var(--border-subtle);border-radius:var(--radius-option);background:var(--surface-raised)}
-.chat input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:var(--font-size-body);color:var(--text-primary);outline:none}
-.chat input::placeholder{color:var(--text-secondary)}
+.chat{display:flex;align-items:flex-end;gap:var(--gap-stack);min-height:52px;padding:10px var(--gap-stack) 10px var(--inset-control);border:1px solid var(--border-subtle);border-radius:var(--radius-option);background:var(--surface-raised)}
+.chat textarea{flex:1;min-width:0;max-height:132px;margin:0 0 6px;padding:0;border:0;background:none;font:inherit;font-size:var(--font-size-body);line-height:1.35;color:var(--text-primary);outline:none;resize:none;overflow-y:auto}
+.chat textarea::placeholder{color:var(--text-secondary)}
 .send{border:0;width:var(--height-control-sm);height:var(--height-control-sm);border-radius:var(--radius-compact);background:var(--surface-control);color:var(--text-secondary);display:grid;place-items:center}
 .send .ic{width:18px;height:18px}
 .chat.has-text .send{background:var(--action-primary);color:var(--text-on-action)}
@@ -384,7 +420,7 @@ table.cmp{width:100%;border-collapse:collapse;table-layout:fixed}
     <div class="thread" id="thread"></div>
     <div class="side-f">
       <div class="sugg" id="sugg" hidden></div>
-      <form class="chat" id="chat"><input id="chatIn" type="text" placeholder="Tell me what you need…" aria-label="Tell the setup assistant what you need" autocomplete="off"><button class="send" aria-label="Send"></button></form>
+      <form class="chat" id="chat"><textarea id="chatIn" rows="1" placeholder="Ask about gear, or answer in your own words" aria-label="Message the setup assistant"></textarea><button class="send" aria-label="Send"></button></form>
     </div>
   </aside>
   <main class="main" id="main" aria-live="polite"></main>
@@ -821,6 +857,9 @@ function typeItems(t,withQuery=true){
   const c=CATS.find(x=>x.key===t.k);
   return filtered(c,t.f).filter(g=>passes(c,S.filters[t.k],g)&&(!withQuery||!QUERY||matchQuery(QUERY,g)));
 }
+// everything in a group, ignoring filters: the denominator of a bento's fraction
+function typeAll(t){if(t.empty)return [];const c=CATS.find(x=>x.key===t.k);return filtered(c,t.f)}
+function famAll(fam){const seen=new Set();fam.items.forEach(t=>typeAll(t).forEach(g=>seen.add(g.id)));return seen.size}
 function famItems(fam,withQuery=true){const seen=new Set(),out=[];fam.items.forEach(t=>typeItems(t,withQuery).forEach(g=>{if(!seen.has(g.id)){seen.add(g.id);out.push(g)}}));return out.sort(byPop)}
 const fmtN=n=>n.toLocaleString('en-US');
 function titleHtml(t){return `<span class="lbl">${[...t].map((ch,i)=>`<span class="ch" style="--i:${i}" aria-hidden="true">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('')}</span>`}
@@ -832,13 +871,13 @@ function bentoHtml(i,title,href,empty){
 }
 function renderHome(){
   const ready=LOAD==='ready'||LOAD==='stale', fams=GROUPS.filter(f=>!ready||famItems(f,false).length||(f.slug==='coffee-beans'&&BEANS_LOADING));
-  BENTOS=fams.map(fam=>({empty:false,keys:[...new Set(fam.items.filter(t=>!t.empty).map(t=>t.k))],list:q=>famItems(fam,q)}));
+  BENTOS=fams.map(fam=>({empty:false,keys:[...new Set(fam.items.filter(t=>!t.empty).map(t=>t.k))],list:q=>famItems(fam,q),all:()=>famAll(fam)}));
   main.innerHTML=`<div class="groups"><div class="bentos">${fams.map((fam,i)=>bentoHtml(i,fam.fam,'#'+fam.slug,false)).join('')}</div></div>`;
   drawAll(false);
 }
 function renderFamily(fam){
   const ready=LOAD==='ready'||LOAD==='stale', types=fam.items.filter(t=>!t.empty&&(!ready||typeItems(t,false).length||(t.k==='beans'&&BEANS_LOADING)));
-  BENTOS=types.map(t=>({empty:false,keys:[t.k],list:q=>typeItems(t,q)}));
+  BENTOS=types.map(t=>({empty:false,keys:[t.k],list:q=>typeItems(t,q),all:()=>typeAll(t).length}));
   main.innerHTML=`<div class="groups catpage"><div class="cat-h"><a class="backl" href="#">← All products</a>
     <div class="cat-row"><h1 class="cat-t">${esc(fam.fam)}</h1></div><p class="count" data-famn></p></div>
     <div class="bentos">${types.map((t,i)=>bentoHtml(i,t.t,`#${fam.slug}/${t.id}`,false)).join('')}</div></div>`;
@@ -857,7 +896,7 @@ function drawBento(idx,animate){
   const list=b.list(true), show=list.slice(0,9), sig=show.map(x=>x.id).join('|')+'#'+list.length;
   const finish=()=>{
     el.classList.remove('busy');el.classList.toggle('miss',!list.length&&(LOAD==='ready'||LOAD==='stale'));
-    nEl.textContent=fmtN(list.length);nEl.dataset.v=list.length;el.dataset.sig=sig;
+    nEl.dataset.v=list.length;el.dataset.sig=sig;setCount(nEl,b,list.length);
     const total=b.list(false).length, beansWait=b.keys.includes('beans')&&BEANS_LOADING&&LOAD!=='offline';
     grid.innerHTML=show.length?show.map(it=>`<button class="tb2" data-open="${esc(it.id)}" aria-label="${esc(it.name)}" title="${esc(it.name)}">${pic(it)}</button>`).join('')
       :`<p class="b-msg">${!total?(beansWait?'Loading beans…':LOAD==='loading'?'Loading…':LOAD==='offline'?'Couldn’t load':'Coming soon'):'No matches'}</p>`;
@@ -871,7 +910,7 @@ function drawBento(idx,animate){
     i++;
     if(i>=steps){clearInterval(timers[key]);finish();return}
     const v=Math.round(from+(to-from)*(i/steps)+(Math.random()-.5)*Math.abs(to-from)*.15);
-    nEl.textContent=fmtN(Math.max(Math.min(from,to),Math.min(Math.max(from,to),v)));
+    setCount(nEl,b,Math.max(Math.min(from,to),Math.min(Math.max(from,to),v)));
   },170+Math.random()*90);
 }
 // answers in the assistant filter the products where they are
@@ -882,6 +921,62 @@ function refreshFilters(keys){
     const i=BENTOS.findIndex(b=>b.keys.some(k=>keys.includes(k))), el=i>=0&&main.querySelector(`[data-bi="${i}"]`);
     if(el){const r=el.getBoundingClientRect(),m=main.getBoundingClientRect();if(r.top<m.top||r.top>m.bottom-120)el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}
   }else if(keys.includes(S.view))renderCat(CATS.find(c=>c.key===S.view),false);
+}
+/* Selected filters show as pills in the bentos they narrow down; the × removes that one filter. */
+const optLabelOf=(k,v)=>{const c=CATS.find(x=>x.key===k);const o=c&&c.groups.flat().find(o=>o[0]===v);return o?o[1]:v};
+const activeFilters=keys=>keys.flatMap(k=>(S.filters[k]||[]).map(v=>({k,v,label:optLabelOf(k,v)})));
+// a bento's count: a plain number, or "matches/all" as a button when filters narrow it
+function setCount(nEl,b,n){
+  const on=activeFilters(b.keys).length>0, txt=`${fmtN(n)}/${fmtN(b.all())}`;
+  nEl.classList.toggle('frac',on);
+  if(!on){nEl.textContent=fmtN(n);return}
+  const cur=nEl.querySelector('.fr-n');
+  if(cur){cur.textContent=txt;cur.setAttribute('aria-label',`${fmtN(n)} of ${fmtN(b.all())} shown. Show filters`);return}
+  nEl.innerHTML=`<button class="fr-n" aria-haspopup="dialog" aria-label="${fmtN(n)} of ${fmtN(b.all())} shown. Show filters">${txt}</button><button class="fr-x" data-clearfrac aria-label="Clear these filters">${ico('x')}</button>`;
+}
+let fpopFor=null, fpopTimer=null;
+function closeFpop(){clearTimeout(fpopTimer);document.getElementById('fpop')?.remove();if(fpopFor)fpopFor.classList.remove('on');fpopFor=null}
+function openFpop(nEl){
+  const art=nEl.closest('.bento'), b=BENTOS[Number(art.dataset.bi)];if(!b)return;
+  const fs=activeFilters(b.keys);if(!fs.length){closeFpop();return}
+  clearTimeout(fpopTimer);
+  let el=document.getElementById('fpop');
+  if(!el||fpopFor!==nEl){closeFpop();el=document.createElement('div');el.className='fpop';el.id='fpop';el.setAttribute('role','dialog');el.setAttribute('aria-label','Filters');document.body.appendChild(el);
+}
+  fpopFor=nEl;nEl.classList.add('on');
+  el.innerHTML=`<h2>Filters</h2><div class="chips">${fs.map(f=>`<button class="fpill" data-unfilter="${f.k}:${esc(f.v)}" aria-label="Remove filter: ${esc(f.label)}">${esc(f.label)}${ico('x')}</button>`).join('')}</div>`;
+  const r=nEl.getBoundingClientRect();el.style.left=Math.max(12,Math.min(r.right-el.offsetWidth+6,innerWidth-el.offsetWidth-12))+'px';el.style.top=(r.bottom+6)+'px';
+}
+// the popover opens on click (or Enter), never on hover
+main.addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('.fr-n')&&e.target.closest('.b-n.frac');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();fpopFor===n?closeFpop():(openFpop(n),document.querySelector('#fpop .fpill')?.focus())}},true);
+document.addEventListener('click',e=>{
+  const u=e.target.closest('[data-unfilter]');
+  if(u){const [k,v]=u.dataset.unfilter.split(':'), n=fpopFor;S.filters[k]=(S.filters[k]||[]).filter(x=>x!==v);save();drawAll(true,[k]);if(n&&n.isConnected&&n.classList.contains('frac'))openFpop(n);else closeFpop();return}
+  if(e.target.closest('#fpop'))return;
+  const cx=e.target.closest('[data-clearfrac]');
+  if(cx){e.preventDefault();e.stopPropagation();const b=BENTOS[Number(cx.closest('.bento').dataset.bi)];closeFpop();if(b){b.keys.forEach(k=>S.filters[k]=[]);save();drawAll(true,b.keys)}return}
+  const n=e.target.closest('.fr-n')&&e.target.closest('.b-n.frac');if(n){e.preventDefault();e.stopPropagation();fpopFor===n?closeFpop():openFpop(n);return}
+  if(fpopFor)closeFpop();
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fpopFor){const n=fpopFor;closeFpop();n.focus()}});
+main.addEventListener('scroll',()=>closeFpop(),{passive:true});
+// the filters one chat answer added, as "key:value" pairs
+function answerPills(k){
+  const a=A(), steps=order(a), pre={...a};
+  steps.slice(steps.indexOf(k)).forEach(s=>{delete pre[s];if(s==='drinks')delete pre.easy});
+  const withK={...pre};if(k==='drinks'){if(a.easy)withK.easy=true;else withK.drinks=a.drinks}else withK[k]=a[k];
+  const f0=chatFilters(pre), f1=chatFilters(withK), out=[];
+  CHAT_CATS.forEach(c=>(f1[c]||[]).forEach(v=>{if(!(f0[c]||[]).includes(v))out.push(c+':'+v)}));
+  return out;
+}
+// clicking an answer in the chat points at the bentos it filtered instead of undoing it: their fraction flashes
+function showAnswer(k){
+  const keys=[...new Set(answerPills(k).map(id=>id.split(':')[0]))];if(!keys.length)return;
+  const ping=()=>{const els=BENTOS.map((b,i)=>b.keys.some(x=>keys.includes(x))?main.querySelector(`[data-bi="${i}"] .b-n.frac`):null).filter(Boolean);
+    if(!els.length){toast('Those filters were removed from the products');return}
+    els[0].closest('.bento').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+    els.forEach(el=>{el.classList.remove('ping');void el.offsetWidth;el.classList.add('ping')});};
+  if(S.view!=='home'&&S.view!=='fam'){location.hash='';setTimeout(ping,350)}else ping();
 }
 /* Keyword matching for the chat box: recognised words narrow the bentos as you type.
    Each rule answers true/false for products it applies to and null for products it doesn't (those drop out). */
@@ -1018,7 +1113,7 @@ function answer(k,v){
   const a=A(), steps=order(a);
   steps.slice(steps.indexOf(k)).forEach(s=>{delete a[s];if(s==='drinks')delete a.easy});
   if(k==='drinks'&&v==='easy')a.easy=true;else a[k]=v;
-  save();applyChat();renderSide();
+  save();applyChat();typeThen(()=>{});
 }
 function undoTo(k){const a=A(),steps=order(a);steps.slice(steps.indexOf(k)).forEach(s=>{delete a[s];if(s==='drinks')delete a.easy});picks=new Set();save();applyChat();renderSide()}
 function startOver(){S.chat={};picks=new Set();LOG=[];save();applyChat();renderSide()}
@@ -1067,46 +1162,67 @@ function kitHtml(list,showTotal=true){
 const thread=document.getElementById('thread'), sugg=document.getElementById('sugg');
 function stepHtml(k,a){
   const st=STEPS[k];
-  if(k==='drinks')return `<h3 class="qh">Browse coffee essentials or plan your café setup</h3><p class="qsmall">${st.q}</p>
+  if(k==='drinks')return `<div class="msg"><p class="qh">${st.q}</p>
     <div class="ans">${st.o.map(o=>`<button data-pick="${o[0]}" aria-pressed="${picks.has(o[0])}">${o[1]}<span class="box">${ico('check')}</span></button>`).join('')}</div>
-    <div class="ans-acts"><span></span><span class="acts"><button class="ghost" data-chat>Chat</button><button class="go" data-confirm ${picks.size?'':'disabled'}>Continue</button></span></div>`;
+    <div class="ans-acts"><span></span><span class="acts"><button class="go" data-confirm ${picks.size?'':'disabled'}>Continue</button></span></div></div>`;
   const opts=`<div class="ans">${st.o.map(o=>`<button data-ans="${k}" data-v="${o[0]}"><span>${optLabel(o)}${o[2]?`<small>${o[2]}</small>`:''}</span></button>`).join('')}</div>`;
-  const acts=`<div class="ans-acts"><span></span><span class="acts"><button class="ghost" data-chat>Chat</button></span></div>`;
-  if(st.tune)return `<div class="tune"><p class="qlab">${st.tune}</p><h3 class="qh">${st.q}</h3>${opts}<p class="hint">${st.hint}</p>${acts}</div>`;
-  return `<h3 class="qh">${st.q}</h3>${opts}${acts}`;
+  if(st.tune)return `<div class="msg tune"><p class="qlab">${st.tune}</p><p class="qh">${st.q}</p>${opts}<p class="hint">${st.hint}</p></div>`;
+  return `<div class="msg"><p class="qh">${st.q}</p>${opts}</div>`;
 }
+/* The thread reads top to bottom in the order things happened, like Claude or ChatGPT:
+   each answered question and its answer, any typed messages where they were sent, and the open question last. */
+let TYPING=false, lastSeen=0;
+const doneCount=a=>order(a).filter(k=>k==='drinks'?(a.drinks||a.easy):a[k]).length;
+function logHtml(at){return LOG.filter(m=>m.at===at).map(m=>m.me?`<p class="me">${esc(m.me)}</p>`:`<div class="bot msg">${m.html}</div>`).join('')}
 function renderSide(){
-  const a=A(), steps=order(a);let h='';
+  const a=A(), steps=order(a);let h='<h2 class="side-t">Browse coffee essentials or plan your café setup</h2>', n=0, open=false;
+  h+=logHtml(-1);
   for(const k of steps){
     const done=k==='drinks'?(a.drinks||a.easy):a[k];
-    if(done){h+=`<p class="past">${STEPS[k].q}</p><button class="me" data-undo="${k}" title="Change this answer">${esc(answerText(k,a))}</button>`;continue}
-    if(LOAD==='loading'&&k!=='drinks'){h+='<p class="past">Loading the catalog…</p>';break}
+    if(done){
+      const shows=answerPills(k).length;
+      h+=`<p class="bot">${STEPS[k].q}</p>${shows?`<button class="me" data-show="${k}" title="Show where this filters the products">`:'<p class="me">'}${esc(answerText(k,a))}${shows?'</button>':'</p>'}`;
+      n++;h+=logHtml(n);continue;
+    }
+    open=true;
+    if(TYPING)break;
+    if(LOAD==='loading'&&k!=='drinks'){h+='<p class="bot">Loading the catalog…</p>';break}
     h+=stepHtml(k,a);break;
   }
-  if(steps.every(k=>k==='drinks'?(a.drinks||a.easy):a[k])){
+  if(!open&&!TYPING){
     const r=suggest(a);
-    h+=r.items.length?`<p class="bot">${r.fits?'Here’s a setup that fits:':'This is the closest I can get to that budget:'}</p>${kitHtml(r.items)}
-      <div class="row-acts"><button class="soft dark" data-save>Save to my setup</button><button class="soft" data-restart>Start over</button></div>`
+    h+=r.items.length?`<div class="msg"><p class="bot">${r.fits?'Here’s a setup that fits:':'This is the closest I can get to that budget:'}</p>${kitHtml(r.items)}
+      <div class="row-acts" style="margin-top:12px"><button class="soft dark" data-save>Save to my setup</button><button class="soft" data-restart>Start over</button></div></div>`
       :`<p class="bot">${loadingMsg()}</p>`;
+    h+=logHtml(1e3);
   }
-  h+=LOG.map(m=>m.me?`<p class="me">${esc(m.me)}</p>`:`<div class="bot">${m.html}</div>`).join('');
+  if(TYPING)h+='<div class="typing" aria-label="The assistant is typing"><i></i><i></i><i></i></div>';
   thread.innerHTML=h;
-  const n=S.setup.filter(byId).length;
-  sugg.hidden=true;sugg.innerHTML=`<button class="chip" data-say="setup">My setup${n?` (${n})`:''}</button><button class="chip" data-say="currency">Change currency</button>${QUERY?'<button class="chip" data-clearq>Clear search</button>':''}${Object.keys(a).length?'<button class="chip" data-restart>Start over</button>':''}`;
-  thread.scrollTop=thread.scrollHeight;
+  // the newest message rises in; earlier ones stay still
+  const kids=[...thread.children], total=kids.length;
+  if(total>lastSeen&&!reduce){const last=kids.filter(el=>el.classList.contains('msg')||el.classList.contains('me')||el.classList.contains('typing')).pop();if(last)last.classList.add('enter')}
+  lastSeen=total;
+  const ns=S.setup.filter(byId).length;
+  sugg.hidden=true;sugg.innerHTML=`<button class="chip" data-say="setup">My setup${ns?` (${ns})`:''}</button><button class="chip" data-say="currency">Change currency</button>${QUERY?'<button class="chip" data-clearq>Clear search</button>':''}${Object.keys(a).length?'<button class="chip" data-restart>Start over</button>':''}`;
+  requestAnimationFrame(()=>thread.scrollTo({top:thread.scrollHeight,behavior:reduce?'auto':'smooth'}));
+}
+// after an answer or a message, a short typing indicator, then the reply
+function typeThen(fn){
+  if(reduce){fn();renderSide();return}
+  TYPING=true;renderSide();
+  setTimeout(()=>{TYPING=false;fn();renderSide()},520);
 }
 document.getElementById('side').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if('chat' in t.dataset){const side=document.getElementById('side');side.classList.add('chat-on');document.getElementById('chatIn').focus();thread.scrollTop=thread.scrollHeight;return}
   if(t.dataset.pick){const v=t.dataset.pick;if(picks.has(v))picks.delete(v);else if(v==='unsure')picks=new Set(['unsure']);else{picks.delete('unsure');picks.add(v)}renderSide();thread.querySelector(`[data-pick="${v}"]`)?.focus();return}
   if('confirm' in t.dataset){if(picks.size){const v=[...picks];picks=new Set();answer('drinks',v.includes('unsure')?'easy':v)}return}
   if(t.dataset.ans){answer(t.dataset.ans,t.dataset.v);return}
-  if(t.dataset.undo){undoTo(t.dataset.undo);return}
+  if(t.dataset.show){showAnswer(t.dataset.show);return}
   if(t.dataset.open){openProduct(t.dataset.open);return}
   if('save' in t.dataset){const r=suggest(A());S.setup=[...new Set([...S.setup,...r.items.map(x=>x.id)])];save();toast('Saved to your setup');renderSide();return}
   if('clearq' in t.dataset){document.getElementById('chatIn').value='';setQuery('');return}
   if('restart' in t.dataset){startOver();return}
-  if(t.dataset.cur){S.cur=t.dataset.cur;save();LOG.push({html:`Prices are now in ${esc(S.cur)}.`});renderMain(false);renderSide();return}
+  if(t.dataset.cur){S.cur=t.dataset.cur;save();LOG.push({html:`Prices are now in ${esc(S.cur)}.`,at:logAt()});renderMain(false);renderSide();return}
   if(t.dataset.say){reply(t.dataset.say==='setup'?'What’s in my setup?':'Change currency');return}
 });
 function setupReply(){
@@ -1114,8 +1230,14 @@ function setupReply(){
   return its.length?`You have ${its.length} thing${its.length>1?'s':''} saved:${kitHtml(its)}<p class="past" style="margin-top:8px">Prices in ${esc(cur())}.</p>`
     :'Nothing saved yet. Finish the questions above, or open any product and choose “Add to my setup”.';
 }
+// where a typed message sits in the thread: before the first answer (-1), after the nth answer (n), or after the suggested setup
+function logAt(){const a=A(), steps=order(a), n=doneCount(a);return n&&n===steps.length?1e3:n||-1}
 function reply(text){
-  const q=text.trim();if(!q)return;LOG.push({me:q});
+  const q=text.trim();if(!q)return;const at=logAt();LOG.push({me:q,at});
+  const before=LOG.length;
+  typeThen(()=>answerText2(q,at,before));
+}
+function answerText2(q,at,before){
   const low=q.toLowerCase(), code=(low.match(/\b(usd|cad|eur|gbp|aud)\b/)||[])[1];
   if(code&&FX[code.toUpperCase()]){S.cur=code.toUpperCase();save();renderMain(false);LOG.push({html:`Prices are now in ${S.cur}.`})}
   else if(/currenc|price in|prices in/.test(low)){const cs=Object.keys(CURS).filter(c=>FX[c]);LOG.push({html:`Prices are in ${esc(cur())}. Pick another currency:<div class="row-acts" style="margin-top:8px">${cs.map(c=>`<button class="soft${c===cur()?' dark':''}" data-cur="${c}">${c}</button>`).join('')}</div>`})}
@@ -1128,10 +1250,14 @@ function reply(text){
     LOG.push({html:pq?`Looking for<div>${pq.chips.map(c=>`<span class="kw">${esc(c)}</span>`).join('')}</div><p class="past" style="margin-top:8px">${n?`${fmtN(n)} ${n===1?'product fits':'products fit'}. They’re shown in the groups on the right.`:'Nothing in the catalog fits all of that yet. Remove a word to see more.'}</p>`
       :hits.length?`Here’s what I found in the catalog for “${esc(q)}”:${kitHtml(hits,false)}`:`I couldn’t match “${esc(q)}” to anything yet. Try a product type, a brand, or a budget like “under $300”.`});
   }
-  renderSide();
+  LOG.slice(before).forEach(m=>{if(m.at===undefined)m.at=at});
 }
-document.getElementById('chat').addEventListener('submit',e=>{e.preventDefault();clearTimeout(qTimer);const i=document.getElementById('chatIn');reply(i.value);i.value='';e.target.classList.remove('has-text')});
-document.getElementById('chatIn').addEventListener('input',e=>{clearTimeout(qTimer);const v=e.target.value;document.getElementById('chat').classList.toggle('has-text',!!v.trim());qTimer=setTimeout(()=>setQuery(v),300)});
+const chatIn=document.getElementById('chatIn');
+const grow=()=>{chatIn.style.height='auto';chatIn.style.height=Math.min(chatIn.scrollHeight,132)+'px'};
+document.getElementById('chat').addEventListener('submit',e=>{e.preventDefault();clearTimeout(qTimer);const v=chatIn.value;if(!v.trim())return;chatIn.value='';grow();e.target.classList.remove('has-text');reply(v);chatIn.focus()});
+// Enter sends, Shift+Enter makes a new line
+chatIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();document.getElementById('chat').requestSubmit()}});
+chatIn.addEventListener('input',e=>{grow();clearTimeout(qTimer);const v=chatIn.value;document.getElementById('chat').classList.toggle('has-text',!!v.trim());qTimer=setTimeout(()=>setQuery(v),300)});
 
 /* ---------- open and close the assistant ---------- */
 document.querySelector('.send').innerHTML=ico('send');
