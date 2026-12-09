@@ -42,8 +42,9 @@ b,strong{font-weight:400}
 :focus-visible{outline:2px solid var(--text-primary);outline-offset:2px}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-/* ---------- layout: header across the top, chat column left, product container right, footer under it ---------- */
-.app{position:fixed;inset:0;display:grid;grid-template-columns:var(--width-chat) minmax(0,1fr);grid-template-rows:var(--height-header) minmax(0,1fr) auto;background:var(--surface-page)}
+/* ---------- layout: header centred across the top; one centred sheet holding the chat (first column) and the products,
+   split by a hairline; footer centred under it. Everything shares one centre line, so nothing leans to a side. ---------- */
+.app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:var(--height-header) minmax(0,1fr) auto;background:var(--surface-page)}
 /* header: wordmark and links grouped in the centre; no indicator for the current page */
 .top2{grid-column:1/-1;position:relative;display:flex;align-items:center;justify-content:center;padding:0 var(--inset-surface)}
 .hnav{display:flex;align-items:center;gap:var(--gap-section)}
@@ -52,9 +53,10 @@ b,strong{font-weight:400}
 .navl{display:inline-flex;align-items:center;height:var(--height-control-sm);padding:0 var(--gap-controls);border:0;border-radius:var(--radius-control);background:none;color:var(--text-primary);text-decoration:none;font-size:var(--font-size-body)}
 @media (hover:hover){.navl:hover{background:var(--surface-control)}}
 .top2 .review{position:absolute;right:var(--inset-surface)}
-.chatcol{grid-column:1;grid-row:2;display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
-.main{grid-column:2;grid-row:2;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-right:var(--inset-surface);background:var(--surface-raised);border-radius:var(--radius-surface)}
-.foot{grid-column:2;grid-row:3;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--inset-control);min-height:var(--height-footer);padding:0 var(--inset-surface) env(safe-area-inset-bottom,0px) 0;font-size:var(--font-size-caption);color:var(--text-secondary)}
+.sheet{grid-column:1;grid-row:2;display:grid;grid-template-columns:var(--width-chat) minmax(0,1fr);min-height:0;margin:0 var(--inset-surface);background:var(--surface-raised);border-radius:var(--radius-surface);overflow:hidden}
+.chatcol{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative;border-right:1px solid var(--border-subtle)}
+.main{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.foot{grid-column:1;grid-row:3;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--inset-control);min-height:var(--height-footer);padding:0 var(--inset-surface) env(safe-area-inset-bottom,0px);font-size:var(--font-size-caption);color:var(--text-secondary)}
 .foot button,.foot a{border:0;background:none;padding:0;font-size:inherit;color:inherit;text-decoration:none}
 @media (hover:hover){.foot button:hover,.foot a:hover{color:var(--text-primary)}}
 
@@ -156,7 +158,7 @@ b,strong{font-weight:400}
 .empty{grid-column:1/-1;padding:8vh 0;text-align:center;color:var(--text-secondary)}
 
 /* ---------- setup assistant (chat column) ---------- */
-.thread{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--gap-controls);padding:var(--gap-stack) var(--inset-surface) var(--inset-control) var(--gutter-page-wide)}
+.thread{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--gap-controls);padding:var(--inset-surface) var(--inset-surface) var(--inset-control)}
 .qh{margin:0;font-size:var(--font-size-body);font-weight:400;line-height:1.45;text-wrap:pretty}
 /* the column's one title stays a heading; everything under it is chat */
 .side-t{margin:0 0 var(--gap-tight);font-size:var(--font-size-heading);font-weight:300;letter-spacing:-.02em;line-height:1.25;text-wrap:balance}
@@ -195,7 +197,7 @@ button.me{cursor:pointer}
 .kit-tot{display:flex;justify-content:space-between;margin:var(--gap-tight) var(--gap-controls) 0;padding:10px 0 6px;border-top:1px solid var(--border-subtle)}
 .row-acts{display:flex;flex-wrap:wrap;gap:var(--gap-stack)}
 /* chat box: always at the bottom of the column, like Claude or ChatGPT; it grows with the text up to 6 lines */
-.side-f{flex:none;display:flex;flex-direction:column;gap:var(--gap-stack);padding:var(--gap-stack) var(--inset-surface) 0}
+.side-f{flex:none;display:flex;flex-direction:column;gap:var(--gap-stack);padding:var(--gap-stack) var(--inset-control) var(--inset-control)}
 .sugg{display:flex;flex-wrap:wrap;gap:var(--gap-stack)}
 .chat{display:flex;align-items:flex-end;gap:var(--gap-stack);min-height:52px;padding:10px var(--gap-stack) 10px var(--inset-control);border:1px solid var(--border-subtle);border-radius:var(--radius-option);background:var(--surface-raised)}
 .chat textarea{flex:1;min-width:0;max-height:132px;margin:0 0 6px;padding:0;border:0;background:none;font:inherit;font-size:var(--font-size-body);line-height:1.35;color:var(--text-primary);outline:none;resize:none;overflow-y:auto}
@@ -279,7 +281,7 @@ dl.specs dd{text-align:right}
 /* ---------- news: its own full-width page, no chat column and no container ---------- */
 .app.newsmode{grid-template-columns:minmax(0,1fr);background:var(--surface-raised)}
 .newsmode .chatcol{display:none}
-.newsmode .main{grid-column:1;margin:0;border-radius:0}
+.newsmode .sheet{grid-template-columns:minmax(0,1fr);margin:0;border-radius:0}
 .newsmode .foot{grid-column:1;justify-content:center}
 .news{max-width:600px;margin:0 auto;padding:var(--gap-section) 0 56px}
 .news p,.news li,.news td,.news th{text-wrap:pretty}
@@ -372,7 +374,9 @@ table.cmp{width:100%;border-collapse:collapse;table-layout:fixed}
   .top2 .review{position:static}
   .thread{overflow:visible;padding:var(--gap-stack) var(--gutter-page-compact) var(--inset-control)}
   .side-f{padding:0 var(--gutter-page-compact) var(--inset-control)}
-  .main{margin:0 var(--gap-stack);overflow:visible;border-radius:var(--radius-option)}
+  .sheet{display:contents}
+  .chatcol{border-right:0}
+  .main{margin:0 var(--gap-stack);overflow:visible;background:var(--surface-raised);border-radius:var(--radius-option)}
   .groups{padding:var(--gap-stack)}
   .bentos{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-stack)}
   .bento{padding:var(--gap-controls) var(--gap-controls) var(--gap-tight)}
@@ -416,6 +420,7 @@ table.cmp{width:100%;border-collapse:collapse;table-layout:fixed}
     </div>
     <button class="review" id="reviewBtn" hidden></button>
   </header>
+  <div class="sheet">
   <aside class="chatcol" id="side" aria-label="Find your setup">
     <div class="thread" id="thread"></div>
     <div class="side-f">
@@ -424,6 +429,7 @@ table.cmp{width:100%;border-collapse:collapse;table-layout:fixed}
     </div>
   </aside>
   <main class="main" id="main" aria-live="polite"></main>
+  </div>
   <footer class="foot">
     <button id="aboutBtn">About and affiliate disclosure</button><button id="signBtn">Sign in</button>
     <span>Bean data from <a href="https://www.loffeelabs.com/" target="_blank" rel="noopener">Loffee Labs</a></span>
